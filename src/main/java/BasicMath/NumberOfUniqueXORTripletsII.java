@@ -1,67 +1,37 @@
 package BasicMath;
 
-public class MaximizeTheNumberOfPartitionsAfterOperations {
-    public static void main(String[] args) {
-        String s="accca"; int k=2;
-        System.out.println(maxPartitionsAfterOperations(s,k));
-    }
+public class NumberOfUniqueXORTripletsII {
 
+        public int uniqueXorTriplets(int[] nums) {
+            int n = nums.length;
 
-        public static int maxPartitionsAfterOperations(String s, int k) {
-            if (k == 26) return 1;
+            int[] pairXor = new int[2048];
+            int[] tripleXor = new int[2048];
 
-            int n = s.length();
-            int[] leftMask = new int[n];
-            int[] leftDup = new int[n];
-            int[] leftParts = new int[n];
-
-            int mask = 0, dup = 0, parts = 1;
+            // Compute all possible pair XORs
             for (int i = 0; i < n; i++) {
-                int bit = 1 << (s.charAt(i) - 'a');
-                dup |= mask & bit;
-                mask |= bit;
-                if (Integer.bitCount(mask) > k) {
-                    mask = bit;
-                    dup = 0;
-                    parts++;
+                for (int j = i; j < n; j++) {
+                    pairXor[nums[i] ^ nums[j]] = 1;
                 }
-                leftMask[i] = mask;
-                leftDup[i] = dup;
-                leftParts[i] = parts;
             }
 
-            int result = parts;
-            mask = 0;
-            dup = 0;
-            parts = 0;
-
-            for (int i = n - 1; i >= 0; i--) {
-                int bit = 1 << (s.charAt(i) - 'a');
-                dup |= mask & bit;
-                mask |= bit;
-
-                int bitCount = Integer.bitCount(mask);
-                if (bitCount > k) {
-                    mask = bit;
-                    dup = 0;
-                    parts++;
-                }
-
-                if (bitCount == k) {
-                    if (((bit & dup) != 0) &&
-                            ((bit & leftDup[i]) != 0) &&
-                            (Integer.bitCount(leftMask[i]) == k) &&
-                            ((leftMask[i] | mask) != 0x3FFFFFF)) {
-                        result = Math.max(result, parts + leftParts[i] + 2);
-                    } else if (dup != 0) {
-                        result = Math.max(result, parts + leftParts[i] + 1);
+            // Generate triplet XORs
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < 2048; j++) {
+                    if (pairXor[j] == 1) {
+                        tripleXor[j ^ nums[i]] = 1;
                     }
                 }
             }
 
-            return result;
+            // Count distinct XOR values
+            int cnt = 0;
+            for (int value : tripleXor) {
+                if (value == 1) {
+                    cnt++;
+                }
+            }
+
+            return cnt;
         }
-
-
-
-}
+    }

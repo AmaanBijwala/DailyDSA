@@ -1,97 +1,33 @@
 package BasicMath;
+
 import java.util.*;
-import java.util.Arrays;
-import java.util.List;
 
-public class PowerGridMaintenance {
+public class MaximumNumberOfNonOverlappingPalindromeSubstrings {
 
-    static int[] parent, size;
-    static Map<Integer, PriorityQueue<Integer>> mp = new HashMap<>();
-    public static void main(String[] args)
-    {
-      int c = 5;
-      int[][] connections = {{1,2},{2,3},{3,4},{4,5}};
-      int[][]queries = {{1,3},{2,1},{1,1},{2,2},{1,2}};
-       printArray(processQueries(c,connections,queries));
-    }
+        public int maxPalindromes(String s, int k) {
+            int n = s.length();
+            if (k == 1)
+                return n;
 
+            int res = 0;
 
-
-
-    static int findParent(int node) {
-            if (parent[node] == node) return node;
-            return parent[node] = findParent(parent[node]);
-        }
-
-    static void Union(int u, int v) {
-            int up = findParent(u);
-            int vp = findParent(v);
-
-            if (up == vp) return;
-
-            if (size[up] > size[vp]) {
-                size[up] += size[vp];
-                parent[vp] = up;
-                PriorityQueue<Integer> pqV = mp.get(vp);
-                PriorityQueue<Integer> pqU = mp.get(up);
-                while (!pqV.isEmpty()) pqU.offer(pqV.poll());
-            } else {
-                size[vp] += size[up];
-                parent[up] = vp;
-                PriorityQueue<Integer> pqU = mp.get(up);
-                PriorityQueue<Integer> pqV = mp.get(vp);
-                while (!pqU.isEmpty()) pqV.offer(pqU.poll());
-            }
-        }
-
-        public static int[] processQueries(int c, int[][] connections, int[][] queries) {
-            parent = new int[c];
-            size = new int[c];
-            boolean[] offline = new boolean[c];
-
-            for (int i = 0; i < c; i++) {
-                parent[i] = i;
-                size[i] = 1;
-                PriorityQueue<Integer> pq = new PriorityQueue<>();
-                pq.offer(i);
-                mp.put(i, pq);
-            }
-
-            for (int[] conn : connections) {
-                int u = conn[0] - 1, v = conn[1] - 1;
-                Union(u, v);
-            }
-
-            List<Integer> ans = new ArrayList<>();
-
-            for (int[] q : queries) {
-                int type = q[0];
-                int node = q[1] - 1;
-
-                if (type == 1) {
-                    if (!offline[node]) {
-                        ans.add(node + 1);
-                        continue;
-                    }
-                    int par = findParent(node);
-                    PriorityQueue<Integer> pq = mp.get(par);
-                    while (!pq.isEmpty() && offline[pq.peek()]) pq.poll();
-                    ans.add(pq.isEmpty() ? -1 : pq.peek() + 1);
-                } else {
-                    offline[node] = true;
+            for (int i = 0; i <= n - k; i++) {
+                if (check(s, i, i + k - 1)) {
+                    res++;
+                    i += k - 1;
+                } else if (i < n - k && check(s, i, i + k)) {
+                    res++;
+                    i += k;
                 }
             }
 
-            return ans.stream().mapToInt(i -> i).toArray();
+            return res;
         }
 
-    public static void printArray(int[] result){
-        for(int i: result){
-            System.out.print(i+" ");
+        boolean check(String s, int l, int r) {
+            for (; l < r; l++, r--)
+                if (s.charAt(l) != s.charAt(r))
+                    return false;
+            return true;
         }
     }
-    }
-
-
-
-

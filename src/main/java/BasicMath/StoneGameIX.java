@@ -1,10 +1,18 @@
 package BasicMath;
 
 // Definition for singly-linked list.
-public class ListNode {
-    int val;
-    ListNode next;
-    ListNode() {}
-    ListNode(int val) { this.val = val; }
-    ListNode(int val, ListNode next) { this.val = val; this.next = next; }
-}
+public class StoneGameIX {
+
+        public boolean stoneGameIX(int[] stones) {
+            int[] cnt = new int[3];
+            for (int s : stones) {
+                cnt[s % 3]++;
+            }
+
+            if (cnt[0] % 2 == 0) {
+                return cnt[1] >= 1 && cnt[2] >= 1;
+            } else {
+                return Math.abs(cnt[1] - cnt[2]) > 2;
+            }
+        }
+    }

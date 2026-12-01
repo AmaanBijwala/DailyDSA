@@ -1,6 +1,6 @@
 package BasicMath;
 
-public class SeparateSquaresI {
+public class Shift2DGrid {
 
 
 

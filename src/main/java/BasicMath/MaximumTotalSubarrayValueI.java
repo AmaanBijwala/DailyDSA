@@ -1,22 +1,16 @@
 package BasicMath;
 
-public class OneBitAnd2BitCharacters {
-    public static void main(String[] args)
-    {
-        int[] bits={1,0,0};
-        System.out.println(isOneBitCharacter(bits));
-    }
+public class MaximumTotalSubarrayValueI {
 
+        public long maxTotalValue(int[] nums, int k) {
+            long mx = 0;
+            long mn = Integer.MAX_VALUE;
 
-        public static boolean isOneBitCharacter(int[] bits) {
-            int n=bits.length;
-            int count=0;
-            for(int i=n-2;i>=0 && bits[i]==1;i--){
-                count++;
+            for (int num : nums) {
+                if (num > mx) mx = num;
+                if (num < mn) mn = num;
             }
-            return count%2==0?true:false;
+
+            return (mx - mn) * 1L * k;
         }
-
-
-
-}
+    }

@@ -1,34 +1,34 @@
 package BasicMath;
 import java.util.*;
-public class MakeSumDivisibleByP {
-    public static void main(String[] args)
-    {
-        int [] nums={3,1,4,2};
-        int p=3;
-        System.out.println(minSubarray(nums,p));
-    }
 
 
-    public static  int minSubarray(int[] nums, int p) {
-        int n=nums.length;
-        int ans=n;
-        long sum=0;
-        for(int no:nums)
-            sum+=no;
-        long rem=sum%p;
-        if(rem==0)
-            return 0;
-        Map<Long,Integer>m=new HashMap<>();
-        m.put(0L,-1);
-        long prefix=0;
-        for(int j=0;j<n;j++){
-            prefix=(prefix+nums[j])%p;
-            long need=(prefix-rem+p)%p;
-            if(m.containsKey(need)){
-                ans=Math.min(ans,j-m.get(need));
+public class MakeLexicographicallySmallestArrayBySwappingElements {
+
+    public int[] lexicographicallySmallestArray(int[] A, int limit) {
+        int[] srt = A.clone();
+        Arrays.sort(srt);
+        List<List<Integer>> grps = new ArrayList<>();
+        Map<Integer, Integer> map = new HashMap<>();
+        int id = -1;
+
+        for (int i = 0; i < srt.length; i++) {
+            if (i == 0 || srt[i] - srt[i - 1] > limit) {
+                grps.add(new ArrayList<>());
+                id++;
             }
-            m.put(prefix,j);
+
+            grps.get(id).add(srt[i]);
+            map.put(srt[i], id);
         }
-        return ans==n?-1:ans;
+
+        int[] idx = new int[grps.size()];
+
+        for (int i = 0; i < A.length; i++) {
+            int cur = map.get(A[i]);
+            A[i] = grps.get(cur).get(idx[cur]);
+            idx[cur]++;
+        }
+
+        return A;
     }
 }

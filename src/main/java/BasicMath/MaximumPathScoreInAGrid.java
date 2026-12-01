@@ -1,52 +1,66 @@
 package BasicMath;
-public class MaximumNumberOfWordsFoundInSentences {
-    public static void main(String[] args) {
-        String [] sentences={"alice and bob love leetcode", "i think so too", "this is great thanks very much"};
-        System.out.println(mostWordsFound(sentences));
-    }
+public class MaximumPathScoreInAGrid {
 
-    public static int mostWordsFound(String[] sentences) {
-        int max=0;
-        for(String s:sentences){
-            int c=1;
-            for(int i=0;i<s.length();i++){
-                if(s.charAt(i)==' '){
-                    c++;
+        public int maxPathScore(int[][] grid, int k) {
+            int m = grid.length;
+            int n = grid[0].length;
+
+            int[][][] dp = new int[m][n][k + 1];
+
+            // initialize with -1
+            for (int i = 0; i < m; i++) {
+                for (int j = 0; j < n; j++) {
+                    for (int c = 0; c <= k; c++) {
+                        dp[i][j][c] = -1;
+                    }
                 }
             }
-            max=Math.max(max,c);
+
+            dp[0][0][0] = 0;
+
+            for (int i = 0; i < m; i++) {
+                for (int j = 0; j < n; j++) {
+
+                    for (int c = 0; c <= k; c++) {
+
+                        if (dp[i][j][c] == -1) continue;
+
+                        // move down
+                        if (i + 1 < m) {
+                            int val = grid[i + 1][j];
+                            int cost = (val == 0 ? 0 : 1);
+
+                            int nc = c + cost;
+                            if (nc <= k) {
+                                dp[i + 1][j][nc] = Math.max(
+                                        dp[i + 1][j][nc],
+                                        dp[i][j][c] + val
+                                );
+                            }
+                        }
+
+                        // move right
+                        if (j + 1 < n) {
+                            int val = grid[i][j + 1];
+                            int cost = (val == 0 ? 0 : 1);
+
+                            int nc = c + cost;
+                            if (nc <= k) {
+                                dp[i][j + 1][nc] = Math.max(
+                                        dp[i][j + 1][nc],
+                                        dp[i][j][c] + val
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+
+            int ans = -1;
+            for (int c = 0; c <= k; c++) {
+                ans = Math.max(ans, dp[m - 1][n - 1][c]);
+            }
+
+            return ans;
         }
-        return max;
     }
-
-}
-
-
-/*
-2114 Maximum Number of Words Found in Sentences
-A sentence is a list of words that are separated by a single space with no leading or trailing spaces.
-You are given an array of strings sentences, where each sentences[i] represents a single sentence.
-Return the maximum number of words that appear in a single sentence.
-
-Example 1:
-Input: sentences = ["alice and bob love leetcode", "i think so too", "this is great thanks very much"]
-Output: 6
-Explanation:
-- The first sentence, "alice and bob love leetcode", has 5 words in total.
-- The second sentence, "i think so too", has 4 words in total.
-- The third sentence, "this is great thanks very much", has 6 words in total.
-Thus, the maximum number of words in a single sentence comes from the third sentence, which has 6 words.
-
-Example 2:
-Input: sentences = ["please wait", "continue to fight", "continue to win"]
-Output: 3
-Explanation: It is possible that multiple sentences contain the same number of words.
-In this example, the second and third sentences (underlined) have the same number of words.
-
-Constraints:
-1 <= sentences.length <= 100
-1 <= sentences[i].length <= 100
-sentences[i] consists only of lowercase English letters and ' ' only.
-sentences[i] does not have leading or trailing spaces.
-All the words in sentences[i] are separated by a single space.
- */

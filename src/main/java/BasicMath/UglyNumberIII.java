@@ -3,19 +3,51 @@ package BasicMath;
 * You are given an integer n. You need to check whether it is an armstrong number or not. Return true if it is an armstrong number, otherwise return false.
 An armstrong number is a number which is equal to the sum of the digits of the number, raised to the power of the number of digits.
 * */
-public class ArmStrongNumber {
-    public static void main(String[] args) {
-        System.out.println(isArmstrong(153));
-    }
-    public static boolean isArmstrong(int n) {
-        int dup=n;
-        int len=String.valueOf(n).length();
-        int sum=0;
-        while(n>0){
-            int ld=n%10;
-            sum+= (int) Math.pow(ld,len);
-            n/=10;
+public class UglyNumberIII {
+    
+
+        public int nthUglyNumber(int n, int a, int b, int c) {
+
+            long ab = lcm(a, b);
+            long bc = lcm(b, c);
+            long ac = lcm(a, c);
+            long abc = lcm(ab, c);
+
+            long low = 1;
+            long high = 2000000000L;
+
+            while (low < high) {
+
+                long mid = low + (high - low) / 2;
+
+                long count = mid / a
+                        + mid / b
+                        + mid / c
+                        - mid / ab
+                        - mid / bc
+                        - mid / ac
+                        + mid / abc;
+
+                if (count < n) {
+                    low = mid + 1;
+                } else {
+                    high = mid;
+                }
+            }
+
+            return (int) low;
         }
-        return dup==sum;
+
+        public long gcd(long a, long b) {
+            while (b != 0) {
+                long temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        public long lcm(long a, long b) {
+            return (a / gcd(a, b)) * b;
+        }
     }
-}

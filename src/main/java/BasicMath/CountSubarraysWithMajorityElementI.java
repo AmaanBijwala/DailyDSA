@@ -1,28 +1,32 @@
 package BasicMath;
 
-public class NumberOfStepsToReduceANumberInBinaryRepresentationToOne {
+public class CountSubarraysWithMajorityElementI {
 
+        public int countMajoritySubarrays(int[] nums, int target) {
+            int n = nums.length;
+            int balance = n + 1;
 
-    public int numSteps(String s) {
-        int count=0;
-        StringBuilder sb=new StringBuilder(s);
-        while(sb.length()>1){
-            if((sb.charAt(sb.length()-1))%2==0){
-                sb.deleteCharAt(sb.length()-1);
-            }else{
-                int i=sb.length()-1;
-                while( i>=0 && sb.charAt(i)=='1' ){
-                    sb.setCharAt(i,'0');
-                    i--;
+            int[] freq = new int[2 * n + 2];
+            int[] pref = new int[2 * n + 2];
+
+            freq[balance] = 1;
+            pref[balance] = 1;
+
+            int answer = 0;
+
+            for (int num : nums) {
+                if (num == target) {
+                    balance++;
+                } else {
+                    balance--;
                 }
-                if(i<0)
-                    sb.insert(0,'1');
-                else
-                    sb.setCharAt(i,'1');
+                freq[balance]++;
 
+                pref[balance] = pref[balance - 1] + freq[balance];
+
+                answer += pref[balance - 1];
             }
-            count++;
+
+            return answer;
         }
-        return count;
     }
-}

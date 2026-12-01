@@ -1,56 +1,47 @@
 package BasicMath;
-public class CountConsistentStrings {
-    public static void main(String[] args) {
-        String allowed = "ab";
-        String[] words = {"ad","bd","aaab","baa","badab"};
+public class ConcatenateNonZeroDigitsAndMultiplyBySumII {
 
-        System.out.println(countConsistentStrings(allowed,words));
-    }
-    public static int countConsistentStrings(String allowed, String[] words) {
-        int c=words.length,rem=0;
-        for(String s: words){
-            for(int i=0;i<s.length();i++){
-                if(allowed.indexOf(s.charAt(i))==-1){
-                    rem++;
-                    break;
+        private static final int MOD = 1000000007;
+        private static final int MAX = 100001;
+        private static final int[] pow = new int[MAX];
+
+        static {
+            pow[0] = 1;
+            for (int i = 1; i < MAX; i++)
+                pow[i] = (int) ((pow[i - 1] * 10L) % MOD);
+        }
+
+        public int[] sumAndMultiply(String s, int[][] queries) {
+            int n = s.length();
+            int[] A = new int[n + 1];
+            int[] B = new int[n + 1];
+            int[] len = new int[n + 1];
+
+            for (int i = 0; i < n; i++) {
+                int d = s.charAt(i) - '0';
+                A[i + 1] = A[i] + d;
+
+                if (d > 0) {
+                    B[i + 1] = (int) ((B[i] * 10L + d) % MOD);
+                    len[i + 1] = len[i] + 1;
+                } else {
+                    B[i + 1] = B[i];
+                    len[i + 1] = len[i];
                 }
             }
+
+            int[] res = new int[queries.length];
+            int i = 0;
+
+            for (int[] q : queries) {
+                int l = q[0], r = q[1] + 1;
+
+                long sub = ((long) B[l] * pow[len[r] - len[l]]) % MOD;
+                long x = (B[r] - sub + MOD) % MOD;
+
+                res[i++] = (int) ((x * (A[r] - A[l])) % MOD);
+            }
+
+            return res;
         }
-        return c-rem;
     }
-}
-/*
-1684. Count the Number of Consistent Strings
-
-
-You are given a string allowed consisting of distinct characters and an array of strings words. A string is consistent if all characters in the string appear in the string allowed.
-
-Return the number of consistent strings in the array words.
-
-
-
-Example 1:
-
-Input: allowed = "ab", words = ["ad","bd","aaab","baa","badab"]
-Output: 2
-Explanation: Strings "aaab" and "baa" are consistent since they only contain characters 'a' and 'b'.
-Example 2:
-
-Input: allowed = "abc", words = ["a","b","c","ab","ac","bc","abc"]
-Output: 7
-Explanation: All strings are consistent.
-Example 3:
-
-Input: allowed = "cad", words = ["cc","acd","b","ba","bac","bad","ac","d"]
-Output: 4
-Explanation: Strings "cc", "acd", "ac", and "d" are consistent.
-
-
-Constraints:
-
-1 <= words.length <= 104
-1 <= allowed.length <= 26
-1 <= words[i].length <= 10
-The characters in allowed are distinct.
-words[i] and allowed contain only lowercase English letters.
- */

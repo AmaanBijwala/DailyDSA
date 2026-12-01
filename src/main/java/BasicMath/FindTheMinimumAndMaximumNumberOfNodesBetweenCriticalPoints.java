@@ -1,32 +1,34 @@
 package BasicMath;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
-public class MakeArrayElementsEqualToZero {
-    public static void main(String args[]){
-        int[] nums={1,0,2,0,3};
-        System.out.println(countValidSelections(nums));
-    }
-    public static int countValidSelections(int[] nums) {
-        int n=nums.length;
-        int[] prefix=new int[n];
-        int[] suffix=new int[n];
-        prefix[0]=nums[0];
-        for(int i=1;i<n;i++){
-            prefix[i]=prefix[i-1]+nums[i];
-        }
-        suffix[n-1]=nums[n-1];
-        for(int i=n-2;i>=0;i--){
-            suffix[i]=suffix[i+1]+nums[i];
-        }
-        int count=0;
-        for(int i=0;i<n;i++){
-            if(nums[i]==0){
-                int res=Math.abs(prefix[i]-suffix[i]);
-                if(res==0)
-                    count+=2;
-                else if(res==1)
-                    count+=1;
+public class FindTheMinimumAndMaximumNumberOfNodesBetweenCriticalPoints {
+
+    public int[] nodesBetweenCriticalPoints(ListNode head) {
+        int min = 100000, i = 1;
+        int first = 0, last = 0;
+
+        ListNode prev = head, curr = head.next, nxt = head.next.next;
+
+        while (nxt != null) {
+            if (isCrit(prev, curr, nxt)) {
+                if (first == 0) first = i;
+                else min = Math.min(min, i - last);
+                last = i;
             }
+
+            prev = curr; curr = nxt;
+            nxt = nxt.next; i++;
         }
-        return count;
+
+        if (first == last) return new int[]{-1, -1};
+
+        return new int[]{min, last - first};
+    }
+
+    boolean isCrit(ListNode a, ListNode b, ListNode c) {
+        return (a.val < b.val && b.val > c.val) ||
+                (a.val > b.val && b.val < c.val);
     }
 }

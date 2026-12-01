@@ -1,48 +1,40 @@
 package BasicMath;
-public class FindNUniqueIntegersSumUpToZero {
-    public static void main(String[] args) {
-        int n=5;
-        System.out.println(n);
-    }
+import java.util.*;
+public class MaximumBuildingHeight {
 
-    public static  int[] sumZero(int n) {
-        if(n==1)
-            return new int[]{0};
-        int arr[]=new int[n];
+        public int maxBuilding(int n, int[][] restrictions) {
+            // Add sentinel: building 1 has height 0
+            List<int[]> list = new ArrayList<>();
+            list.add(new int[]{1, 0});
+            for (int[] r : restrictions) list.add(r);
+            list.add(new int[]{n, n - 1}); // n-1 is max possible for building n
 
-        int num=1;
-        for(int i=0;i<n/2;i++){
-            arr[i]=-num;
-            arr[n-i-1]=num;
-            num++;
+            list.sort((a, b) -> a[0] - b[0]);
+            int m = list.size();
+
+            // Left pass: propagate constraints left to right
+            for (int i = 1; i < m; i++) {
+                int gap = list.get(i)[0] - list.get(i-1)[0];
+                list.get(i)[1] = Math.min(list.get(i)[1], list.get(i-1)[1] + gap);
+            }
+
+            // Right pass: propagate constraints right to left
+            for (int i = m - 2; i >= 0; i--) {
+                int gap = list.get(i+1)[0] - list.get(i)[0];
+                list.get(i)[1] = Math.min(list.get(i)[1], list.get(i+1)[1] + gap);
+            }
+
+            // Find max height achievable between each consecutive pair
+            int ans = 0;
+            for (int i = 1; i < m; i++) {
+                int id1 = list.get(i-1)[0], h1 = list.get(i-1)[1];
+                int id2 = list.get(i)[0],   h2 = list.get(i)[1];
+                int gap = id2 - id1;
+                // Peak between two points: climb from both sides
+                int peak = (h1 + h2 + gap) / 2;
+                ans = Math.max(ans, peak);
+            }
+
+            return ans;
         }
-
-        return arr;
-
-
     }
-
-}
-
-
-/*
-1304. Find N Unique Integers Sum up to Zero
-
-Given an integer n, return any array containing n unique integers such that they add up to 0.
-
-Example 1:
-Input: n = 5
-Output: [-7,-1,1,3,4]
-Explanation: These arrays also are accepted [-5,-1,1,2,3] , [-3,-1,2,-2,4].
-
-Example 2:
-Input: n = 3
-Output: [-1,0,1]
-
-Example 3:
-Input: n = 1
-Output: [0]
-
-Constraints:
-1 <= n <= 1000
- */

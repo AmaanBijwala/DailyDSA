@@ -1,150 +1,96 @@
 package BasicMath;
 
 import java.util.*;
-public class FindXSumOfAllKLongSubarraysII {
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeSet;
 
-    public static void main(String[] args)
-    {
-        int [] n={1,1,2,2,3,4,2,3};
-        int k=6,x=2;
-        long[] res=findXSum(n,k,x);
-        printArray(res);
-    }
+public class LongestCommonSuffixQueries {
 
 
-    public static long[] findXSum(int[] nums, int k, int x)
-    {
-        int n = nums.length;
-        long[] ans = new long[n - k + 1];
+        static class Node {
+            int[] child;
+            int idx;
 
-        // Step 1: Initialize structures
-        HashMap<Integer, Integer> freq = new HashMap<>();
-        Comparator<Integer> cmp = (a, b) -> {
-            int fa = freq.getOrDefault(a, 0), fb = freq.getOrDefault(b, 0);
-            if (fa != fb) return Integer.compare(fa, fb);
-            return Integer.compare(a, b);
-        };
-
-        TreeSet<Integer> topX = new TreeSet<>(cmp);
-        TreeSet<Integer> rest = new TreeSet<>(cmp);
-        long sumTop = 0L;
-
-        // Step 2: Define ordering / comparator
-        // (Defined above in cmp)
-
-        for (int i = 0; i < n; i++)
-        {
-            int v = nums[i];
-
-            // Step 3: Remove-before-update rule (for incoming element)
-            int old = freq.getOrDefault(v, 0);
-            if (old > 0)
-            {
-                if (topX.remove(v))
-                {
-                    sumTop -= (long) old * v;
-                }
-                else
-                {
-                    rest.remove(v);
-                }
-            }
-
-            // Update frequency for v
-            freq.put(v, old + 1);
-            // Insert into rest
-            rest.add(v);
-
-            // Step 4: Rebalance routine
-            sumTop = rebalance(topX, rest, freq, x, sumTop);
-
-            // Step 5 & 6: Add incoming and Remove outgoing if needed
-            if (i >= k)
-            {
-                int u = nums[i - k];
-                int oldU = freq.get(u);
-
-                if (topX.remove(u))
-                {
-                    sumTop -= (long) oldU * u;
-                }
-                else
-                {
-                    rest.remove(u);
-                }
-
-                if (oldU == 1)
-                {
-                    freq.remove(u);
-                }
-                else
-                {
-                    freq.put(u, oldU - 1);
-                    rest.add(u);
-                }
-
-                sumTop = rebalance(topX, rest, freq, x, sumTop);
-            }
-
-            // Step 7: Main sliding-window loop – record result
-            if (i >= k - 1)
-            {
-                ans[i - k + 1] = sumTop;
+            Node() {
+                child = new int[26];
+                Arrays.fill(child, -1);
+                idx = -1;
             }
         }
 
-        // Step 9: Return result
-        return ans;
-    }
+        List<Node> trie = new ArrayList<>();
 
-    public static long rebalance(TreeSet<Integer> topX, TreeSet<Integer> rest, Map<Integer,Integer> freq, int x, long sumTop)
-    {
-        // Step 4 logic inline
-        while (topX.size() < x && !rest.isEmpty())
-        {
-            int best = rest.last();
-            rest.remove(best);
-            topX.add(best);
-            sumTop += (long) freq.get(best) * best;
-        }
-
-        while (topX.size() > x)
-        {
-            int worst = topX.first();
-            topX.remove(worst);
-            rest.add(worst);
-            sumTop -= (long) freq.get(worst) * worst;
-        }
-
-        while (!topX.isEmpty() && !rest.isEmpty())
-        {
-            int worstTop = topX.first();
-            int bestRest = rest.last();
-            int fw = freq.get(worstTop), fr = freq.get(bestRest);
-
-            if (fr > fw || (fr == fw && bestRest > worstTop))
-            {
-                topX.remove(worstTop);
-                rest.remove(bestRest);
-                topX.add(bestRest);
-                rest.add(worstTop);
-                sumTop += (long) fr * bestRest - (long) fw * worstTop;
+        // update best index according to:
+        // 1. smaller length
+        // 2. earlier index
+        void updateIndex(int storedIdx,int newIdx,String[] wordsContainer,int node) {
+            if(storedIdx == -1) {
+                trie.get(node).idx = newIdx;
+                return;
             }
-            else
-            {
-                break;
+
+            int oldLen =wordsContainer[storedIdx].length();
+            int newLen =wordsContainer[newIdx].length();
+
+            if(newLen < oldLen) {
+                trie.get(node).idx = newIdx;
+            }
+            else if(newLen == oldLen && newIdx < storedIdx) {
+                trie.get(node).idx = newIdx;
             }
         }
 
-        return sumTop;
-    }
+        public int[] stringIndices(String[] wordsContainer,String[] wordsQuery) {
+            trie.add(new Node()); // root node
 
-    public static void printArray(long[] result){
-        for(long i: result){
-            System.out.print(i+" ");
+            // build reverse trie
+            for(int i = 0;i < wordsContainer.length;i++) {
+
+                String word =new StringBuilder(wordsContainer[i]).reverse().toString();
+
+                int node = 0;
+
+                // update root answer
+                updateIndex(trie.get(node).idx,i,wordsContainer,node);
+
+                for(char ch : word.toCharArray()) {
+                    int c = ch - 'a';
+
+                    if(trie.get(node).child[c] == -1) {
+                        trie.get(node).child[c] =trie.size();
+                        trie.add(new Node());
+                    }
+
+                    node = trie.get(node).child[c];
+
+                    updateIndex(trie.get(node).idx,i,wordsContainer,node);
+                }
+            }
+
+            int[] ans =new int[wordsQuery.length];
+
+            // process queries
+            for(int i = 0;i < wordsQuery.length;i++) {
+
+                String query =new StringBuilder(wordsQuery[i]).reverse().toString();
+
+                int node = 0;
+
+                for(char ch : query.toCharArray()) {
+                    int c = ch - 'a';
+
+                    if(trie.get(node).child[c] == -1) {
+                        break;
+                    }
+                    node = trie.get(node).child[c];
+                }
+
+                ans[i] = trie.get(node).idx;
+            }
+
+            return ans;
         }
     }
-}
-
 
 

@@ -1,5 +1,5 @@
 package BasicMath;
-class AliceAndBobPlayingFlowerGame {
+class FindTheLexicographicallySmallestValidSequence {
     public static void main(String[] args) {
         System.out.println(flowerGame(3,2));
     }
