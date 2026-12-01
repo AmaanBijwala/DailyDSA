@@ -1,34 +1,39 @@
 package BasicMath;
-import java.util.*;
-public class SortTheStudentsByTheirKthScore {
-    public static void main(String[] args)
-    {
-        int[][] score={{10,6,9,1},{7,5,11,2},{4,8,3,15}};
-        int k=2;
-        printArray(sortTheStudents(score,k));
-    }
 
-        public static int[][] sortTheStudents(int[][] score, int k) {
-            Map<Integer,int []>m=new HashMap<>();
-            int j=0;
-            int res[]=new int[score.length];
-            for(int i=0;i<score.length;i++){
-                int no=score[i][k];
-                m.put(no,score[i]);
-                res[j++]=no;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+public class StoneGameIII {
+
+        public String stoneGameIII(int[] sv) {
+
+            int n = sv.length;
+            int[] dp = new int[n + 1];
+
+            for(int i = n - 1; i >= 0; i--) {
+
+                int best = Integer.MIN_VALUE;
+                int sum = 0;
+
+                for(int take = 1; take <= 3; take++) {
+
+                    if(i + take - 1 < n) {
+
+                        sum += sv[i + take - 1];
+
+                        best = Math.max(best, sum - dp[i + take]);
+                    }
+                }
+
+                dp[i] = best;
             }
-            Arrays.sort(res);
-            int t=score.length-1;
-            for(int i:res){
-                score[t--]=m.get(i);
-            }
-            return score;
-        }
-    public static void printArray(int[][] result){
-        for(int[] i: result){
-            for(int j:i)
-            System.out.print(j+" ");
+
+            if(dp[0] > 0)
+                return "Alice";
+            else if(dp[0] < 0)
+                return "Bob";
+
+            return "Tie";
         }
     }
-
-}

@@ -2,15 +2,27 @@ package BasicMath;
 
 import java.util.List;
 
-public class ConstructTheMinimumBitwiseArrayII {
+public class PathExistenceQueriesInAGraphI {
+        public boolean[] pathExistenceQueries(int n, int[] nums, int maxDiff, int[][] queries) {
+            int[] comp = new int[n];
+            comp[0] = 0;
 
-        public int[] minBitwiseArray(List<Integer> nums) {
-            int ans[] = new int[nums.size()];
-            for(int i = 0; i < nums.size(); i++) {
-                int n = nums.get(i);
-                if(n != 2) ans[i] = n - ((n + 1) & (-n - 1)) / 2;
-                else ans[i] = -1;
+            for (int i = 1; i < n; i++) {
+                if (nums[i] - nums[i - 1] <= maxDiff) {
+                    comp[i] = comp[i - 1];
+                } else {
+                    comp[i] = comp[i - 1] + 1;
+                }
             }
+
+            boolean[] ans = new boolean[queries.length];
+
+            for (int i = 0; i < queries.length; i++) {
+                int u = queries[i][0];
+                int v = queries[i][1];
+                ans[i] = (comp[u] == comp[v]);
+            }
+
             return ans;
         }
     }

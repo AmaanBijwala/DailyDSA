@@ -1,63 +1,76 @@
 package BasicMath;
 
-public class SeparateSquaresI {
+public class SmallestPalindromicRearrangementII {
 
-
-
-    public double separateSquares(int[][] squares) {
-        double totalArea = 0;
-        double low = 2e9; // Initialize with a large value
-        double high = 0;
-
-        // 1. Calculate Total Area and initial bounds
-        for (int[] sq : squares) {
-            double y = sq[1];
-            double l = sq[2];
-
-            // Cast to double BEFORE multiplying to prevent Integer Overflow
-            totalArea += l * l;
-
-            low = Math.min(low, y);
-            high = Math.max(high, y + l);
-        }
-
-        double halfArea = totalArea / 2.0;
-
-        // 2. Binary Search with fixed iterations
-
-        for (int i = 0; i < 100; i++) {
-            double mid = low + (high - low) / 2.0;
-
-            if (calculateArea(squares, mid) >= halfArea) {
-                high = mid; // Area is sufficient, try to lower the line
-            } else {
-                low = mid;  // Area is too small, need to raise the line
+        public String smallestPalindrome(String s, int k) {
+            int[] freq = new int[26];
+            for (char c : s.toCharArray()) {
+                freq[c - 'a']++;
             }
-        }
 
-        return high;
-    }
+            int[] half = new int[26];
+            StringBuilder mid = new StringBuilder();
+            int m = 0;
 
-    // Helper function to calculate area below the line 'currentY'
-    private double calculateArea(int[][] squares, double currentY) {
-        double area = 0;
-        for (int[] sq : squares) {
-            double y = sq[1];
-            double l = sq[2];
-            double top = y + l;
-
-            if (y >= currentY) {
-                // Case 1: Square is completely above the line
-                continue;
-            } else if (top <= currentY) {
-                // Case 2: Square is completely below the line
-                area += l * l;
-            } else {
-                // Case 3: Line cuts through the square
-                // We take the width (l) * the height of the bottom portion (currentY - y)
-                area += l * (currentY - y);
+            for (int i = 0; i < 26; ++i) {
+                if (freq[i] % 2 != 0) {
+                    mid.append((char) (i + 'a'));
+                }
+                half[i] = freq[i] / 2;
+                m += half[i];
             }
+
+            if (getWays(half, k) < k) {
+                return "";
+            }
+
+            StringBuilder firstHalf = new StringBuilder();
+            for (int i = 0; i < m; ++i) {
+                for (int c = 0; c < 26; ++c) {
+                    if (half[c] > 0) {
+                        half[c]--;
+                        long ways = getWays(half, k);
+
+                        if (ways >= k) {
+                            firstHalf.append((char) (c + 'a'));
+                            break;
+                        } else {
+                            k -= ways;
+                            half[c]++;
+                        }
+                    }
+                }
+            }
+
+            StringBuilder res = new StringBuilder(firstHalf);
+            res.append(mid);
+            res.append(firstHalf.reverse());
+            return res.toString();
         }
-        return area;
+
+        private long getWays(int[] f, long targetK) {
+            long ways = 1;
+            int currLen = 0;
+            for (int count : f) {
+                if (count > 0) {
+                    currLen += count;
+                    long n = currLen;
+                    long r = count;
+
+                    if (r > n - r) r = n - r;
+                    long curNCr = 1;
+
+                    for (int i = 1; i <= r; ++i) {
+                        curNCr = curNCr * (n - i + 1) / i;
+                        if (curNCr > targetK) {
+                            curNCr = targetK + 1;
+                            break;
+                        }
+                    }
+                    ways *= curNCr;
+                    if (ways > targetK) return targetK + 1;
+                }
+            }
+            return ways;
+        }
     }
-}

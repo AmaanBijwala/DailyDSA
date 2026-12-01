@@ -1,35 +1,36 @@
-package BasicMath;
 import java.util.*;
+public class StoneGameIV {
 
-public class SortVowelsInAString {
 
-    public static void main(String[] args) {
-        String s = "lEetcOde";
-        System.out.println(sortVowels(s));
+    // Dp with Memoization
+
+    int dp[];
+    public boolean winnerSquareGame(int n){
+        dp=new int[n+1];
+        // -1 means state is not calculated yet
+        Arrays.fill(dp, -1);
+        return solveForAlice(n);
     }
 
+    private boolean solveForAlice(int n){
+        // Base case
+        if(n == 0) return false;
+        // Memoization -> If Already calculated
+        if(dp[n] != -1){
+            return dp[n] == 1;
+        }
 
-    public static String sortVowels(String s) {
-        List<Character> l=new ArrayList<>();
-        List<Integer> indices=new ArrayList<>();
-        for(int i=0;i<s.length();i++){
-            char currChar=s.charAt(i);
-            if(currChar == 'a' || currChar == 'e' || currChar == 'i' || currChar == 'o' || currChar == 'u' ||
-                    currChar == 'A' || currChar == 'E' || currChar == 'I' || currChar == 'O' || currChar == 'U'    ){
-                l.add(currChar);
-                indices.add(i);
+        for(int k=1; k*k <= n;k++){
+            // Alice chooses k*k
+            // Now Bob has n - k*k
+            if(solveForAlice(n- k*k) == false){ // call for Bob (n-k*k)
+                dp[n]=1; // Alice can win
+                return true;
             }
         }
-        l.sort(null);
-        int u=0;
-        StringBuilder sb=new StringBuilder(s);
-        for(int i: indices){
-            sb.setCharAt(i,l.get(u));
-            u++;
-        }
-        return sb.toString();
+        dp[n] = 0;
+        return false; // Alice could never win
     }
-
-
+}
 
 }

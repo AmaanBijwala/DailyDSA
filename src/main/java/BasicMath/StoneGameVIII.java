@@ -1,33 +1,26 @@
 package BasicMath;
 
-import java.util.Arrays;
-import java.util.List;
+public class StoneGameVIII {
 
-public class CheckIfDigitsAreEqualInStringAfterOperationsI {
-    public static void main(String[] args)
-    {
-        String s="3902";
-        System.out.println(hasSameDigits(s));
-    }
+        public int stoneGameVIII(int[] stones) {
+            int n = stones.length;
 
+            int[] prefix = stones.clone();
 
-        public static boolean hasSameDigits(String s) {
-            return getResult(s);
-        }
-        public static boolean getResult(String s){
-            if(s.length()==2)
-                return (s.charAt(0)==s.charAt(1))?true:false;
-            int i=0;
-            StringBuilder sb=new StringBuilder();
-            while(i<s.length()-1){
-                int sum=Integer.parseInt(s.charAt(i)+"")+Integer.parseInt(s.charAt(i+1)+"");
-                sb.append((sum%10)+"");
-                i++;
+            // Build prefix sums
+            for (int i = 1; i < n; i++) {
+                prefix[i] += prefix[i - 1];
             }
-            return getResult(sb.toString());
+
+            // If Alice takes all stones,
+            // the game ends immediately.
+            int best = prefix[n - 1];
+
+            // Try every earlier valid prefix
+            for (int i = n - 2; i >= 1; i--) {
+                best = Math.max(best, prefix[i] - best);
+            }
+
+            return best;
         }
-
-
-
-}
-
+    }

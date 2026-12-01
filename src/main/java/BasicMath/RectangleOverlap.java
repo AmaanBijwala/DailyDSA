@@ -1,38 +1,17 @@
 package BasicMath;
-class JumpGameV {
+class RectangleOverlap {
 
-        int dfs(int[]a,int[]dp,int i,int d){
-            if(dp[i]!=0)return dp[i];
 
-            int mx=1;
-            int n=a.length;
-
-            for(int j=1;j<=d && i+j<n;j++){
-                if(a[i]>a[i+j]){
-                    mx=Math.max(mx,1+dfs(a,dp,i+j,d));
-                }else break;
+        public boolean isRectangleOverlap(int[] rec1, int[] rec2) {
+            if (rec1[0] == rec1[2] || rec1[1] == rec1[3] || rec2[0] == rec2[2] || rec2[1] == rec2[3]) {
+                return false;
             }
-
-            for(int j=1;j<=d && i-j>=0;j++){
-                if(a[i]>a[i-j]){
-                    mx=Math.max(mx,1+dfs(a,dp,i-j,d));
-                }else break;
+            if (rec1[2] <= rec2[0] || rec2[2] <= rec1[0]) {
+                return false;
             }
-
-            return dp[i]=mx;
-        }
-
-        public int maxJumps(int[]arr,int d) {
-
-            int n=arr.length;
-            int[]dp=new int[n];
-
-            int ans=0;
-
-            for(int i=0;i<n;i++){
-                ans=Math.max(ans,dfs(arr,dp,i,d));
+            if (rec1[3] <= rec2[1] || rec2[3] <= rec1[1]) {
+                return false;
             }
-
-            return ans;
+            return true;
         }
     }

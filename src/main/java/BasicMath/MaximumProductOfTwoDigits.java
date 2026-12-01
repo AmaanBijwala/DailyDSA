@@ -1,28 +1,22 @@
 package BasicMath;
 
-public class NumberOfStepsToReduceANumberInBinaryRepresentationToOne {
+public class MaximumProductOfTwoDigits {
 
-
-    public int numSteps(String s) {
-        int count=0;
-        StringBuilder sb=new StringBuilder(s);
-        while(sb.length()>1){
-            if((sb.charAt(sb.length()-1))%2==0){
-                sb.deleteCharAt(sb.length()-1);
-            }else{
-                int i=sb.length()-1;
-                while( i>=0 && sb.charAt(i)=='1' ){
-                    sb.setCharAt(i,'0');
-                    i--;
+        public int maxProduct(int n) {
+            int f =0;
+            int s =0;
+            while(n>0){
+                int d=n%10;
+                System.out.println("digit "+d);
+                if(d>f){
+                    s=f;
+                    f=d;
                 }
-                if(i<0)
-                    sb.insert(0,'1');
-                else
-                    sb.setCharAt(i,'1');
-
+                else if(d>s && s<f)
+                    s=d;
+                System.out.println("f "+f+"s "+s);
+                n/=10;
             }
-            count++;
+            return f*s;
         }
-        return count;
     }
-}

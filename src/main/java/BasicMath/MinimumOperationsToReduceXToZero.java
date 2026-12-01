@@ -1,52 +1,23 @@
 package BasicMath;
 
-public class GreatestSumDivisibleByThree {
-    public static void main(String[] args)
-    {
-        int[] nums={3,6,5,1,8};
-        System.out.println(maxSumDivThree(nums));
-    }
+public class MinimumOperationsToReduceXToZero {
 
-        public static int maxSumDivThree(int[] nums) {
-            int sum = 0;
+        public int minOperations(int[] A, int x) {
+            int k = -x, n = A.length;
+            for (int a : A) k += a;
+            if (k < 0) return -1;
+            if (k == 0) return n;
 
-            int min1 = Integer.MAX_VALUE;
-            int min2 = Integer.MAX_VALUE;
-            int min11 = Integer.MAX_VALUE;
-            int min22 = Integer.MAX_VALUE;
+            int best = -1, i = 0, s = 0;
+            for (int j = 0; j < n; j++) {
+                s += A[j];
+                while (s > k)
+                    s -= A[i++];
 
-            for (int x : nums) {
-                sum += x;
-                int r = x % 3;
-
-                if (r == 1) {
-                    if (x < min1) { min11 = min1; min1 = x; }
-                    else if (x < min11) min11 = x;
-                }
-                else if (r == 2) {
-                    if (x < min2) { min22 = min2; min2 = x; }
-                    else if (x < min22) min22 = x;
-                }
+                if (s == k)
+                    best = Math.max(best, j - i + 1);
             }
 
-            int rem = sum % 3;
-
-            if (rem == 0) return sum;
-
-            if (rem == 1) {
-                int remove1 = min1;
-                int remove2 = (min2 == Integer.MAX_VALUE || min22 == Integer.MAX_VALUE)
-                        ? Integer.MAX_VALUE : min2 + min22;
-                int remove = Math.min(remove1, remove2);
-                return (remove == Integer.MAX_VALUE) ? 0 : sum - remove;
-            }
-            else {
-                int remove1 = min2;
-                int remove2 = (min1 == Integer.MAX_VALUE || min11 == Integer.MAX_VALUE)
-                        ? Integer.MAX_VALUE : min1 + min11;
-                int remove = Math.min(remove1, remove2);
-                return (remove == Integer.MAX_VALUE) ? 0 : sum - remove;
-            }
+            return best < 0 ? -1 : n - best;
         }
-
-}
+    }

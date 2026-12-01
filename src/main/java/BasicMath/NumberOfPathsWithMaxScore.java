@@ -1,8 +1,6 @@
 package BasicMath;
-import java.util.ArrayList;
-import java.util.List;
 
-public class MinimumOperationsToMakeTheIntegerZero {
+public class NumberOfPathsWithMaxScore {
     public static void main(String[] args) {
         int num1=3;
         int num2=-2;
@@ -10,19 +8,19 @@ public class MinimumOperationsToMakeTheIntegerZero {
     }
 
 
-        public static int makeTheIntegerZero(int num1, int num2) {
-            int t=1;
-            while(true){
-                long val=(long)num1-(long)((long)t*(long)num2);
-                if(val<0)
-                    return -1;
-                long minNoOfBits=Long.bitCount(val);
-                if(t>= minNoOfBits && t<= val){
-                    return t;
-                }
-                t++;
+    public static int makeTheIntegerZero(int num1, int num2) {
+        int t=1;
+        while(true){
+            long val=(long)num1-(long)((long)t*(long)num2);
+            if(val<0)
+                return -1;
+            long minNoOfBits=Long.bitCount(val);
+            if(t>= minNoOfBits && t<= val){
+                return t;
             }
+            t++;
         }
+    }
 
 
 }

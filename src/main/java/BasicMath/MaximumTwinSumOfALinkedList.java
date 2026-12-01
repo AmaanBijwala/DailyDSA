@@ -1,33 +1,28 @@
 package BasicMath;
-import java.util.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
-public class UniqueMorseCodeWords {
-    public static void main(String[] args) {
-        String[] words={"gin","zen","gig","msg"};
-        System.out.println(uniqueMorseRepresentations(words));
-    }
+public class MaximumTwinSumOfALinkedList {
 
+        public int pairSum(ListNode head) {
+            ListNode slow = head, fast = head, prev = null;
 
-    public static int uniqueMorseRepresentations(String[] words) {
-        String[] morse = {".-","-...","-.-.","-..",".","..-.",
-                "--.","....","..",".---","-.-",".-..",
-                "--","-.","---",".--.","--.-",".-.",
-                "...","-","..-","...-",".--","-..-",
-                "-.--","--.."};
-        List<String> list=new ArrayList<>();
-        for(String word:words){
-            StringBuilder code=new StringBuilder();
-            for(char c:word.toCharArray()){
-                code.append(morse[c-'a']);
+            while (fast != null && fast.next != null) {
+                fast = fast.next.next;
+                ListNode temp = slow.next;
+                slow.next = prev;
+                prev = slow;
+                slow = temp;
             }
-            String morseWord=code.toString();
-            if(!list.contains(morseWord)){
-                list.add(morseWord);
+
+            int res = 0;
+            while (slow != null) {
+                res = Math.max(res, prev.val + slow.val);
+                prev = prev.next;
+                slow = slow.next;
             }
+
+            return res;
         }
-        return list.size();
     }
-
-
-}

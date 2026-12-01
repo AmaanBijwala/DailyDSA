@@ -1,12 +1,21 @@
 package BasicMath;
+import java.util.*;
+public class FindMissingElements {
 
-public class AddUsingRecursionSeparateSquaresI {
-    public static void main(String[] args) {
-        System.out.println(NnumbersSum(5));
+        public List<Integer> findMissingElements(int[] nums) {
+            List<Integer> res = new ArrayList<>();
+
+            Arrays.sort(nums);
+
+            int currEle = nums[0];
+
+            for(int i = 0 ; i < nums.length ; currEle++, i++){
+                if(currEle < nums[i]){
+                    res.add(currEle);
+                    i--;
+                }
+            }
+
+            return res;
+        }
     }
-    public static int NnumbersSum(int n) {
-        if(n<0)
-            return 0;
-        return n+NnumbersSum(n-1);
-    }
-}

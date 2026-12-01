@@ -1,20 +1,22 @@
+
 package BasicMath;
 
 import java.util.Arrays;
 
-public class MinimizeMaximumPairSumInArray {
+public class DeleteTheMiddleNodeOfALinkedList {
 
-        public int minPairSum(int[] nums) {
-            Arrays.sort(nums);
-            int ans=0;
-            int n=nums.length;
-            int i=0,j=n-1;
-            while(i<j){
-                int sum=nums[i]+nums[j];
-                i++;
-                j--;
-                ans=Math.max(ans,sum);
+        public ListNode deleteMiddle(ListNode head) {
+            if (head.next == null) return null;
+
+            ListNode slow = head;
+            ListNode fast = slow.next.next;
+
+            while (fast != null && fast.next != null) {
+                slow = slow.next;
+                fast = fast.next.next;
             }
-            return ans;
+
+            slow.next = slow.next.next;
+            return head;
         }
     }

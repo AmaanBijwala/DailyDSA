@@ -1,50 +1,29 @@
+package BasicMath;
+
 import java.util.*;
 
-public class MaxDotProductOfTwoSubsequences {
-    public static void main(String[] args)
-    {
+public class ImageOverlap {
 
+        public int largestOverlap(int[][] img1, int[][] img2) {
+            int n = img1.length;
+            // collect every coordinate that holds a 1
+            List<int[]> A = new ArrayList<>();
+            List<int[]> B = new ArrayList<>();
+            for (int i = 0; i < n; ++i) {
+                for (int j = 0; j < n; ++j) {
+                    if (img1[i][j] == 1) A.add(new int[]{i, j});
+                    if (img2[i][j] == 1) B.add(new int[]{i, j});
+                }
+            }
+            int[][] cnt = new int[2 * n][2 * n];
+            int best = 0;
+            for (int[] a : A) {
+                for (int[] b : B) {
+                    int dx = b[0] - a[0] + n;
+                    int dy = b[1] - a[1] + n;
+                    best = Math.max(best, ++cnt[dx][dy]);
+                }
+            }
+            return best;
+        }
     }
-
-
-    int[] nums1, nums2;
-    int[][] memo;
-    int n, m;
-    final int NEG_INF = (int) -1e9;
-
-    int dp(int i, int j) {
-        if (i == n || j == m)
-            return NEG_INF;
-
-        if (memo[i][j] != Integer.MIN_VALUE)
-            return memo[i][j];
-
-        int take = nums1[i] * nums2[j];
-
-        int res = Math.max(
-                Math.max(
-                        take + dp(i + 1, j + 1), // take both and continue
-                        take                    // take and end here
-                ),
-                Math.max(
-                        dp(i + 1, j),           // skip nums1[i]
-                        dp(i, j + 1)            // skip nums2[j]
-                )
-        );
-
-        return memo[i][j] = res;
-    }
-
-    public int maxDotProduct(int[] a, int[] b) {
-        nums1 = a;
-        nums2 = b;
-        n = nums1.length;
-        m = nums2.length;
-
-        memo = new int[n][m];
-        for (int i = 0; i < n; i++)
-            Arrays.fill(memo[i], Integer.MIN_VALUE);
-
-        return dp(0, 0);
-    }
-}

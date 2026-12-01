@@ -1,29 +1,25 @@
 package BasicMath;
+
 import java.util.*;
-class SortThePeople {
-    public static void main(String[] args) {
-        String[] names={"Mary","John","Emma"};
-        int[] heights={180,165,170};
-        printArray(sortPeople(names,heights));
-    }
+class DistributeElementsIntoTwoArraysI {
 
-    public static String[] sortPeople(String[] names, int[] heights) {
-        int n= heights.length;
-        Map<Integer,String>m=new HashMap<>();
-        for(int i=0;i<n;i++){
-            m.put(heights[i],names[i]);
-        }
-        Arrays.sort(heights);
-        for(int i=n-1;i>=0;i--){
-            names[n-i-1]=m.get(heights[i]);
-        }
-        return names;
-    }
+        public int[] resultArray(int[] nums) {
+            List<Integer> arr1 = new ArrayList<>();
+            List<Integer> arr2 = new ArrayList<>();
+            arr1.add(nums[0]);
+            arr2.add(nums[1]);
 
+            for (int i = 2; i < nums.length; i++) {
+                int last1 = arr1.get(arr1.size() - 1);
+                int last2 = arr2.get(arr2.size() - 1);
+                if (last1 > last2) arr1.add(nums[i]);
+                else arr2.add(nums[i]);
+            }
 
-    public static void printArray(String[] result){
-        for(String i: result){
-            System.out.print(i+",");
+            int[] res = new int[nums.length];
+            int idx = 0;
+            for (int x : arr1) res[idx++] = x;
+            for (int x : arr2) res[idx++] = x;
+            return res;
         }
     }
-}

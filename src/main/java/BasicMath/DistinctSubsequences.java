@@ -1,31 +1,27 @@
 package BasicMath;
 
-public class SampleTest {
-    public static void main(String[] args)
-    {
-        int n=14;
-        //String s=Integer.toBinaryString(n);
-        String s="";
-        while(n>0){
-            int r=n%2;
-            s=r+s;
-            n/=2;
+public class DistinctSubsequences {
+
+        public int numDistinct(String s, String t) {
+            int m = s.length(), n = t.length();
+            if (m < n) {
+                return 0;
+            }
+            int[][] dp = new int[m + 1][n + 1];
+            for (int i = 0; i <= m; i++) {
+                dp[i][n] = 1;
+            }
+            for (int i = m - 1; i >= 0; i--) {
+                char sChar = s.charAt(i);
+                for (int j = n - 1; j >= 0; j--) {
+                    char tChar = t.charAt(j);
+                    if (sChar == tChar) {
+                        dp[i][j] = dp[i + 1][j + 1] + dp[i + 1][j];
+                    } else {
+                        dp[i][j] = dp[i + 1][j];
+                    }
+                }
+            }
+            return dp[0][0];
         }
-
-        System.out.println(s);
-
-        int ans=0;
-        int power=0;
-        for(int i=s.length()-1;i>=0;i--){
-            if(s.charAt(i)=='1')
-                ans+=Math.pow(2,power);
-            power++;
-        }
-        System.out.println("decode : "+ans);
-
     }
-
-
-
-}
-
